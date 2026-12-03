@@ -1,0 +1,13 @@
+{
+  "name": "fink-server",
+  "private": true,
+  "type": "module",
+  "description": "Fink tutor server: Express + SSE, with Claude Code headless as the tutor's brain (local only).",
+  "scripts": {
+    "start": "node src/server.js",
+    "check": "node guard-check.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
