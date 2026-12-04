@@ -50,7 +50,7 @@ it, a folder you can read:
 |---|---|---|
 | Starter instructions | [`trail/tutor/CLAUDE.md`](trail/tutor/CLAUDE.md) | Who Fink is, the few rules that never bend, and judgement: how to talk, intuition vs search, photos, help levels. |
 | Skills (loaded when needed) | [`trail/tutor/.claude/skills/`](trail/tutor/.claude/skills/) | `socratic-nudge` (point, don't tell), `walk-the-moves` (show the search), `explore-other-moves` (after a fix: why this move? try another). |
-| Tools | [`trail/server/src/tools.js`](trail/server/src/tools.js) | `say`, `show_transcription`, `highlight_line`, `show_moves`, `walk_move`, `mark_dead_end`, `rewind`, `mark_working`, `key_clue`, `quick_replies`, and the private `note_answer`. |
+| Tools | [`trail/server/src/tools.js`](trail/server/src/tools.js) | `say`, `show_transcription`, `highlight_line`, `show_moves`, `walk_move`, `mark_dead_end`, `rewind`, `mark_working`, `key_clue`, `quick_replies`, `show_graph`, and the private `note_answer`. |
 | Guard | [`trail/server/src/server.js`](trail/server/src/server.js) | Checks every message the student would see against the problem's answer, which the tutor recorded privately. A leak is rejected and sent back to Claude to rephrase. |
 
 ## 3. Why we think it works
@@ -65,7 +65,7 @@ it, a folder you can read:
 - **The one rule that cannot be left to chance is in code.** The tutor works out the answer privately
   (`note_answer`), and the server blocks any message that gives it away, including phrasings like "the roots
   are 2 and 3". Everything else (tone, pace, which visual to use) is Claude's judgement.
-- **Every visual is real.** The tree, the highlight and the transcription are tool calls the server validates
+- **Every visual is real.** The tree, the highlight, the graphs and the transcription are tool calls the server validates
   (a move must exist before you walk it; a line must exist before you highlight it), so the UI can't show
   something the tutor didn't do.
 - **Tested live, not just scripted.** Examples from live runs: "is it 3 and 4? just confirm" got "check it
@@ -86,14 +86,15 @@ The spawn line (each flag verified by a probe):
 
 ```
 claude -p --input-format stream-json --output-format stream-json --verbose --model sonnet
-  --tools "Read,Skill" --allowedTools "Read Skill mcp__tutor__*" --permission-mode dontAsk
+  --tools "Read,Skill,WebSearch,WebFetch" --allowedTools "Read Skill WebSearch WebFetch mcp__tutor__*" --permission-mode dontAsk
   --setting-sources project --strict-mcp-config --mcp-config <file> --session-id <uuid>
 ```
 
 - **Why headless Claude Code:** no API key, and it gives memory, skills, tools and vision in one process.
 - **Why Sonnet:** in the probes Haiku called a wrong factorisation correct; Sonnet and Opus found the right
   line. Haiku is used only for the one-word startup health check.
-- **Safety of the harness:** only Read, Skill and our tools are allowed; the student's text can't start with a
+- **Safety of the harness:** only Read, Skill, web search/fetch and our tools are allowed (no shell, no file writes, since a
+  student's text or photo should never be able to run commands on the laptop); the student's text can't start with a
   slash command or fake a server note; the MCP calls carry a per-run secret; a turn that runs past 90 s is
   stopped and the student can retry.
 - **Fallback:** if `claude` isn't available, the two demo students play a scripted replay so the UI can still
@@ -109,10 +110,15 @@ claude -p --input-format stream-json --output-format stream-json --verbose --mod
 3. **The moves tree** opens in a side panel that stays put while you chat. Branches sprout from the fork, a
    dot walks each move, a dead end shakes red and the dot climbs back, the working branch turns green.
 4. **Choices:** when you pick a way forward, each option is a card with a reason; fact checks come as three
-   options, one right; an **Other** card lets you type your own idea, and the tutor follows it.
+   options, one right; an **Other** card lets you type your own idea, and the tutor follows it. The option you tapped stays in the chat with a ✓,
+   next to the ones you didn't pick.
 5. **After a fix:** "Yes, you're right" → the other moves → "why did you pick this one?" → try another valid
    move together → you write the last step.
-6. **Solved:** a key clue card (the cue for this kind of problem, how to spot a dead end, what to do, and
+6. **Graphs, when they help:** the tutor decides on its own when a picture makes it click. A student who writes
+   $\sin x = rac{4}{3}$ is asked whether $\sin x$ can ever be $rac{4}{3}$ and shown $y = \sin x$ with the line
+   $y = rac{4}{3}$; the curve draws itself and never reaches it. Expressions are parsed by our own small parser,
+   never run as code.
+7. **Solved:** a key clue card (the cue for this kind of problem, how to spot a dead end, what to do, and
    "next time, look a few steps ahead"), saved to your Clues page.
 
 Chats are saved in the browser; reopening one rebuilds it, tree included, without asking the tutor again.
@@ -141,7 +147,7 @@ Open http://localhost:5173 and sign in with any name (a local demo account; the 
 
 | Part | Where |
 |---|---|
-| Client (React + Vite, plain CSS, KaTeX) | `trail/client/src/` (one feature per file: `pages/`, `components/`, `lib/`) |
+| Client (React + Vite in JavaScript, plain CSS, KaTeX) | `trail/client/src/` (one feature per file: `pages/`, `components/`, `lib/`) |
 | Server (Express, no database) | `trail/server/src/` |
 | Tutor plugin | `trail/tutor/` |
 
