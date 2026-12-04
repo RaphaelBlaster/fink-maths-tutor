@@ -19,9 +19,9 @@
   <a href="#inspiration-and-credits">Credits</a>
 </p>
 
-https://github.com/user-attachments/assets/0fa5ca48-71ba-46b9-afcf-5372f0633583
+https://github.com/user-attachments/assets/88d4414e-dc16-431d-9cda-023d37e352d3
 
-<p align="center">Fink in 98 seconds, with footage from the real app. Sound on.
+<p align="center">Fink in three minutes: three full conversations recorded live in the real app. Sound on.
 <a href="docs/assets/fink-explainer.mp4">Download the video</a>.</p>
 
 Fink is a Class 10 maths tutor that finds where your working broke, and never hands you the answer. Snap a
