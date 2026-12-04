@@ -20,22 +20,22 @@ they put a finger on **one line** ("where does this come from?") and wait. Two o
 - **The first broken line is the lesson.** Everything after it is noise. Pointing at it, and never at the
   answer, keeps the thinking with the student.
 - **Intuition is a pruned search.** From a 3Blue1Brown conversation between Jordan Ellenberg and Grant
-  Sanderson (paraphrased in [`docs/VIDEO_TRANSCRIPT.md`](docs/VIDEO_TRANSCRIPT.md)): a strong student's
+  Sanderson: a strong student's
   intuition cuts the tree of possible moves down to one or two; a student without that intuition yet has to
   *see* the tree. So a quick student gets one small question, and a stuck student gets the search made visible.
 
 ## 2. How the design boiled down to a plugin
 
-The design changed three times, each time after a written review (all in this repo):
+The design changed three times, each time after a written review:
 
-1. **First plan** ([`idea_brief.md`](idea_brief.md)): a MERN app calling a hosted model API, with server code
+1. **First plan:** a MERN app calling a hosted model API, with server code
    choosing which instruction file ("skill") to feed the model at each step.
-2. **After review** ([`concepts_brief.md`](concepts_brief.md), three independent reviewers): keep the skill
+2. **After review** (three independent reviewers): keep the skill
    idea, but move the rules that must never fail (never give the answer) out of the prompt and into code;
    build the core before the polish; give a reviewer without an API key a working path.
 3. **The constraint that settled it**: there was **no Anthropic API key**. The strongest vision-capable model
    available was Claude through **Claude Code**, signed in on the builder's own machine. We probed Claude Code
-   headless live ([`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) §3) and found it already has everything the
+   headless live and found it already has everything the
    plan needed:
    - one long-lived process keeps memory across turns (turn 2 in about 2.5 s);
    - project **skills** in `.claude/skills/` load on demand, and the model chose them on its own;
@@ -48,10 +48,10 @@ it, a folder you can read:
 
 | Piece | File | Role |
 |---|---|---|
-| Starter instructions | [`trail/tutor/CLAUDE.md`](trail/tutor/CLAUDE.md) | Who Fink is, the few rules that never bend, and judgement: how to talk, intuition vs search, photos, help levels. |
-| Skills (loaded when needed) | [`trail/tutor/.claude/skills/`](trail/tutor/.claude/skills/) | `socratic-nudge` (point, don't tell), `walk-the-moves` (show the search), `explore-other-moves` (after a fix: why this move? try another). |
-| Tools | [`trail/server/src/tools.js`](trail/server/src/tools.js) | `say`, `show_transcription`, `highlight_line`, `show_moves`, `walk_move`, `mark_dead_end`, `rewind`, `mark_working`, `key_clue`, `quick_replies`, `show_graph`, and the private `note_answer`. |
-| Guard | [`trail/server/src/server.js`](trail/server/src/server.js) | Checks every message the student would see against the problem's answer, which the tutor recorded privately. A leak is rejected and sent back to Claude to rephrase. |
+| Starter instructions | [`tutor/CLAUDE.md`](tutor/CLAUDE.md) | Who Fink is, the few rules that never bend, and judgement: how to talk, intuition vs search, photos, help levels. |
+| Skills (loaded when needed) | [`tutor/.claude/skills/`](tutor/.claude/skills/) | `socratic-nudge` (point, don't tell), `walk-the-moves` (show the search), `explore-other-moves` (after a fix: why this move? try another). |
+| Tools | [`server/src/tools.js`](server/src/tools.js) | `say`, `show_transcription`, `highlight_line`, `show_moves`, `walk_move`, `mark_dead_end`, `rewind`, `mark_working`, `key_clue`, `quick_replies`, `show_graph`, and the private `note_answer`. |
+| Guard | [`server/src/server.js`](server/src/server.js) | Checks every message the student would see against the problem's answer, which the tutor recorded privately. A leak is rejected and sent back to Claude to rephrase. |
 
 ## 3. Why we think it works
 
@@ -126,11 +126,9 @@ Chats are saved in the browser; reopening one rebuilds it, tree included, withou
 ## 6. How it was built and checked
 
 Planning and reviews used the Elephant-Goldfish method: fresh-context reviewers who see only the documents,
-not the conversation.
-[`concepts_brief.md`](concepts_brief.md) (three reviewers on the plan),
-[`docs/2026-12-04_DRIFT_REPORT.md`](docs/2026-12-04_DRIFT_REPORT.md) (code vs specs),
-[`docs/consolidated_review_report.md`](docs/consolidated_review_report.md) (code review: no sabotage found;
-16 findings and what happened to each). Specs, plan and design notes are in [`docs/`](docs/).
+not the conversation. Three reviewers checked the plan, a drift check compared the code against the specs, a
+code review looked for bugs and sabotage (none found; 16 findings, each fixed or explained), and two
+fresh-context "students" (one lost, one quick) were run against the live tutor before release.
 
 ## 7. Run it
 
@@ -138,18 +136,18 @@ You need Node 18+ and the [Claude Code](https://claude.com/claude-code) CLI inst
 (`claude` on your PATH).
 
 ```bash
-cd trail/server && npm install && npm start        # tutor server on http://127.0.0.1:8787
-cd trail/client && npm install && npm run dev      # app on http://localhost:5173
+cd server && npm install && npm start        # tutor server on http://127.0.0.1:8787
+cd client && npm install && npm run dev      # app on http://localhost:5173
 ```
 
 Open http://localhost:5173 and sign in with any name (a local demo account; the password is never stored).
-`npm run check` in `trail/server` runs the answer-guard tests.
+`npm run check` in `server` runs the answer-guard tests.
 
 | Part | Where |
 |---|---|
-| Client (React + Vite in JavaScript, plain CSS, KaTeX) | `trail/client/src/` (one feature per file: `pages/`, `components/`, `lib/`) |
-| Server (Express, no database) | `trail/server/src/` |
-| Tutor plugin | `trail/tutor/` |
+| Client (React + Vite in JavaScript, plain CSS, KaTeX) | `client/src/` (one feature per file: `pages/`, `components/`, `lib/`) |
+| Server (Express, no database) | `server/src/` |
+| Tutor plugin | `tutor/` |
 
 ## 8. Honest limits
 
@@ -161,7 +159,7 @@ Open http://localhost:5173 and sign in with any name (a local demo account; the 
 
 ## 9. Next stage
 
-A per-student profile ([`docs/NEXT_STAGE.md`](docs/NEXT_STAGE.md)): a Markdown file the tutor keeps about each
+A per-student profile ([`docs/ROADMAP.md`](docs/ROADMAP.md)): a Markdown file the tutor keeps about each
 student, where every claim about a weakness cites the chat and line it came from, nudged a little after each
 chat by a fresh-context reviewer, and read over a sliding window to show progress.
 
@@ -170,7 +168,7 @@ chat by a fresh-context reviewer, and read over a sliding window to show progres
 - **Brand**: the Fink name, bird-K mark and palette come from "Fink Brand Identity" by Alena Orlova for
   Geex Arts (Dribbble, marked free to use). Our own drawings and code.
 - **Interactions**: visual language inspired by Design Quiz by Caffè Design (measured notes in
-  [`docs/DESIGN_REF.md`](docs/DESIGN_REF.md); no files or assets copied).
+  no files or assets copied).
 - **Teaching idea**: "intuition narrows the paths; search finds them", from a 3Blue1Brown short with Jordan
   Ellenberg and Grant Sanderson.
 - **Libraries**: React, Vite, KaTeX, Express. **Fonts**: Fredoka, Figtree and Caveat (Google Fonts).

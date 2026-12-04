@@ -1,8 +1,10 @@
 node_modules/
 dist/
 # per-chat logs and uploaded photos written by the server at run time
-trail/server/runtime/
+server/runtime/
 # local editor / preview settings
 /.claude/
 *.log
 .env
+# planning notes, briefs and review reports (kept locally, not part of the product)
+notes/
