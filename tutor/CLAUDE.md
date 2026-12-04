@@ -69,7 +69,8 @@ tutor usually does, not a script: read the student and adapt.
 
 ## A photo of their working
 1. Read the photo file. `note_answer`. Then `show_transcription`: every line, top to bottom, exactly as
-   written (keep their mistakes), with `y_top`/`y_bottom` as fractions of the image height.
+   written (keep their mistakes), with `y_top`/`y_bottom` as fractions of the image height and an honest
+   `confidence` for each line (`med` or `low` when you aren't sure what they wrote).
 2. `say` this is what you read and ask them to check it; name any line you weren't sure about. Then stop:
    don't diagnose until they confirm.
 3. After they confirm: find the FIRST line that doesn't follow from the one before. `highlight_line`
