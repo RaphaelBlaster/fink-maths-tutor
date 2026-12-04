@@ -143,7 +143,7 @@ function Session({ chatId, init }) {
       dispatch({ type: 'student', text: "Here's my working", photoUrl: demoPhoto });
       b.send(input);
     }
-    return () => { alive = false; b.stop(); };
+    return () => { alive = false; b.stop(); b.close?.(); };
   }, [chatId]); // eslint-disable-line react-hooks/exhaustive-deps
   // save the whole conversation (photos shrunk) a moment after anything changes
   useEffect(() => {

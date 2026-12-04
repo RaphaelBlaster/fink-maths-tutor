@@ -33,6 +33,8 @@ export class HttpBrain {
       this.id = (await r.json()).id;
     }
     this.source = new EventSource(`/api/sessions/${this.id}/events?from=${from}`);
+    if (this.closed)
+      this.source.close(); // the chat was left while we were connecting
     this.source.onmessage = (m) => this.onEvent(JSON.parse(m.data));
   }
   async send(input) {
@@ -61,6 +63,13 @@ export class HttpBrain {
       fail('Could not reach the tutor. Try again.');
   }
   stopping = Promise.resolve();
+  closed = false;
+  /** Leaving the chat: close its event stream, or each open chat keeps a connection and the browser
+      (6 per host) starts queueing every request after a few chats. */
+  close() {
+    this.closed = true;
+    this.source?.close();
+  }
   stop() {
     if (this.id)
       this.stopping = fetch(`/api/sessions/${this.id}/stop`, { method: 'POST' }).catch(() => { });
