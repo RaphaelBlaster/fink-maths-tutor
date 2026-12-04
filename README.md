@@ -153,7 +153,8 @@ Open http://localhost:5173 and sign in with any name (a local demo account; the 
 
 ## 8. Honest limits
 
-- The guard checks the **final answer** only; a step can still be given away in other words.
+- The guard checks the **final answer** only, with English cues (`=`, is, equals, answer); a step, or an
+  answer written as words or in another script ("paanch", Devanagari digits), can still slip through.
 - Claude Code still *lists* the user's own global skills to the tutor (there is no flag to hide them without
   hiding ours); the instructions tell it to ignore them, and the UI shows only the tutor's three.
 - A live red dead end has been seen in the scripted demo; in live runs the tutor usually picks valid routes.

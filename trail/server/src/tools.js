@@ -18,7 +18,7 @@ export function validExpr(expr) {
 }
 
 export const TOOLS = [
-  { name: 'say', description: 'The ONLY way to talk to the student. 1-3 short sentences. Use $...$ for maths. Never state the final answer.',
+  { name: 'say', description: 'The ONLY way to talk to the student. Short: 1-3 sentences, or a few worked lines when explaining a method. Use $...$ for maths. Never state the final answer.',
     inputSchema: obj({ text: str }, ['text']) },
   { name: 'show_transcription', description: 'Show what you read from the photo, one entry per written line. y_top/y_bottom: the line\'s position as fractions (0-1) of the image height.',
     inputSchema: obj({ lines: { type: 'array', items: obj({ latex: str, y_top: { type: 'number' }, y_bottom: { type: 'number' } }, ['latex']) } }, ['lines']) },
