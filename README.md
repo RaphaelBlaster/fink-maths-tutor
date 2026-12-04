@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/logo.svg" alt="Fink" width="300">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg"><img src="docs/assets/logo.svg" alt="Fink" width="300"></picture>
 </p>
 
 <h3 align="center">The Class 10 maths tutor that finds where your working broke, and never hands you the answer.</h3>
@@ -57,7 +57,7 @@ Fink should feel like a friendly maths notebook, not an exam portal. Every desig
 
 ### The mark
 
-<img src="docs/assets/logo.svg" alt="" width="150" align="right">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg"><img src="docs/assets/logo.svg" alt="" width="150" align="right"></picture>
 
 A **K whose stem is a small bird**: a finch (*Fink* in German), small, quick and curious, the way we want a
 student to approach a problem. The lowercase, rounded wordmark keeps it approachable for a 15-year-old,
@@ -65,7 +65,7 @@ and the black app tile makes the bird read clearly at any size.
 
 ### Colour carries meaning, never decoration
 
-<img src="docs/assets/palette.svg" alt="Fink palette: ink, blue, yellow, green, red, soft grey" width="100%">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/palette-dark.svg"><img src="docs/assets/palette.svg" alt="Fink palette: ink, blue, yellow, green, red, soft grey" width="100%"></picture>
 
 The same few colours mean the same thing everywhere: in the chat, on the photo, in the moves tree.
 
