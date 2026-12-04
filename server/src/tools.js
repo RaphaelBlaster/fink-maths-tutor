@@ -20,8 +20,8 @@ export function validExpr(expr) {
 export const TOOLS = [
   { name: 'say', description: 'The ONLY way to talk to the student. Short: 1-3 sentences, or a few worked lines when explaining a method. Use $...$ for maths. Never state the final answer.',
     inputSchema: obj({ text: str }, ['text']) },
-  { name: 'show_transcription', description: 'Show what you read from the photo, one entry per written line. y_top/y_bottom: the line\'s position as fractions (0-1) of the image height.',
-    inputSchema: obj({ lines: { type: 'array', items: obj({ latex: str, y_top: { type: 'number' }, y_bottom: { type: 'number' } }, ['latex']) } }, ['lines']) },
+  { name: 'show_transcription', description: 'Show what you read from the photo, one entry per written line. y_top/y_bottom: the line\'s position as fractions (0-1) of the image height. confidence: how sure you are you read the line right (high, med = probably, low = could not read it clearly); be honest, the student is asked to check med and low lines.',
+    inputSchema: obj({ lines: { type: 'array', items: obj({ latex: str, confidence: { enum: ['high', 'med', 'low'] }, y_top: { type: 'number' }, y_bottom: { type: 'number' } }, ['latex', 'confidence']) } }, ['lines']) },
   { name: 'highlight_line', description: 'Highlight a transcribed line (0-based). tone: broken (first broken step), deadend (valid but goes nowhere), fixed.',
     inputSchema: obj({ index: { type: 'integer' }, tone: { enum: ['broken', 'deadend', 'fixed'] } }, ['index', 'tone']) },
   { name: 'assess_reply', description: 'After each student reply. level: help level now (0 nudge, 1 hint, 2 smaller step, 3 walk the moves).',
@@ -48,16 +48,30 @@ export const TOOLS = [
 export function toEvent(tool, a, session) {
   const reject = (why) => { throw new Error('rejected: ' + why); };
   const hasMove = (mid) => session.moveIds.includes(mid) || reject(`no move "${mid}", call show_moves first`);
+  // a required piece of text: present, not blank, not huge
+  const text = (v, what, max = 400) => {
+    const s = typeof v === 'string' ? v.trim() : '';
+    if (!s) reject(`${what} is empty`);
+    if (s.length > max) reject(`${what} is too long (max ${max} characters)`);
+    return s;
+  };
+  const optText = (v, max = 200) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : '');
+  const frac = (v) => Number.isFinite(v) && v >= 0 && v <= 1;
   switch (tool) {
     case 'say':
-      if (!a.text?.trim()) reject('text is empty');
-      return { type: 'say', text: a.text.trim() };
-    case 'show_transcription':
-      if (!a.lines?.length) reject('no lines');
-      session.lineCount = a.lines.length;
-      return { type: 'show_transcription', lines: a.lines.map((l, index) => ({
-        index, latex: String(l.latex), confidence: 'high',
-        yRange: l.y_bottom > l.y_top ? [l.y_top, l.y_bottom] : null })) };
+      return { type: 'say', text: text(a.text, 'text', 2000) };
+    case 'show_transcription': {
+      if (!Array.isArray(a.lines) || !a.lines.length) reject('no lines');
+      if (a.lines.length > 30) reject('too many lines (max 30)');
+      const lines = a.lines.map((l, index) => {
+        if (!['high', 'med', 'low'].includes(l?.confidence)) reject(`line ${index}: confidence must be high, med or low`);
+        // the position is only drawn when it is a real band inside the photo
+        const yRange = frac(l.y_top) && frac(l.y_bottom) && l.y_bottom > l.y_top ? [l.y_top, l.y_bottom] : null;
+        return { index, latex: text(l.latex, `line ${index}`, 300), confidence: l.confidence, yRange };
+      });
+      session.lineCount = lines.length;
+      return { type: 'show_transcription', lines };
+    }
     case 'highlight_line':
       if (!(Number.isInteger(a.index) && a.index >= 0 && a.index < session.lineCount)) reject('index is not a transcribed line');
       if (!['broken', 'deadend', 'fixed'].includes(a.tone)) reject('tone must be broken, deadend or fixed');
@@ -66,35 +80,50 @@ export function toEvent(tool, a, session) {
       if (![0, 1, 2, 3].includes(a.level)) reject('level must be 0, 1, 2 or 3');
       if (!['stuck', 'closer', 'fixed', 'solved'].includes(a.verdict)) reject('bad verdict');
       return { type: 'assess_reply', level: a.level, verdict: a.verdict };
-    case 'show_moves':
-      if (!(a.moves?.length >= 2)) reject('need at least 2 moves');
-      session.moveIds = a.moves.map((m) => String(m.id));
-      return { type: 'show_moves', mode: a.recap ? 'recap' : 'walk', title: a.title, rootLatex: a.root_latex,
-        moves: a.moves.map((m) => ({ id: String(m.id), label: m.label, steps: (m.steps ?? []).map(String), outcome: 'unexplored', studentOwn: !!m.student_own })) };
+    case 'show_moves': {
+      if (!Array.isArray(a.moves) || a.moves.length < 2 || a.moves.length > 4) reject('need 2 to 4 moves');
+      const moves = a.moves.map((m, k) => {
+        const steps = Array.isArray(m?.steps) ? m.steps.map((s) => text(s, `move ${k} step`, 300)) : [];
+        if (steps.length < 1 || steps.length > 3) reject(`move ${k}: give 1 to 3 steps`);
+        return { id: text(String(m.id ?? ''), `move ${k} id`, 40), label: text(m.label, `move ${k} label`, 120), steps, outcome: 'unexplored', studentOwn: !!m.student_own };
+      });
+      if (new Set(moves.map((m) => m.id)).size !== moves.length) reject('move ids must be different');
+      session.moveIds = moves.map((m) => m.id);
+      return { type: 'show_moves', mode: a.recap ? 'recap' : 'walk', title: text(a.title, 'title', 120), rootLatex: text(a.root_latex, 'root_latex', 300), moves };
+    }
     case 'walk_move': hasMove(a.id); return { type: 'walk_move', id: a.id };
-    case 'mark_dead_end': hasMove(a.id); return { type: 'mark_dead_end', id: a.id, reason: a.reason };
+    case 'mark_dead_end': hasMove(a.id); return { type: 'mark_dead_end', id: a.id, reason: text(a.reason, 'reason', 200) };
     case 'rewind': hasMove(a.id); return { type: 'rewind', id: a.id };
     case 'mark_working': hasMove(a.id); return { type: 'mark_working', id: a.id };
     case 'key_clue':
-      return { type: 'key_clue', cue: a.cue, deadEndSignal: a.dead_end_signal, backtrackNote: a.backtrack_note, thinkAhead: a.think_ahead || '' };
-    case 'quick_replies':
-      if (!a.options?.length) reject('no options');
-      return { type: 'replies', options: a.options.slice(0, 4).map((o) => (typeof o === 'string' ? { text: o } : { text: String(o.text), why: o.why ? String(o.why) : undefined })) };
-    case 'show_graph': {
-      const fns = (a.functions ?? []).slice(0, 3);
-      if (!fns.length) reject('no functions');
-      const bad = fns.find((f) => !validExpr(f.expr));
-      if (bad) reject(`can't draw "${bad.expr}": use only x, numbers, + - * / ^ ( ), sin cos tan sqrt abs log, pi`);
-      if (!(a.x_max > a.x_min)) reject('x_max must be bigger than x_min');
-      return { type: 'show_graph', title: a.title ? String(a.title) : '', degrees: !!a.degrees, xMin: a.x_min, xMax: a.x_max,
-        yMin: Number.isFinite(a.y_min) ? a.y_min : null, yMax: Number.isFinite(a.y_max) ? a.y_max : null,
-        functions: fns.map((f) => ({ expr: String(f.expr), label: f.label ? String(f.label) : '' })),
-        lines: (a.lines ?? []).slice(0, 3).filter((l) => Number.isFinite(l.y)).map((l) => ({ y: l.y, label: l.label ? String(l.label) : '' })) };
+      return { type: 'key_clue', cue: text(a.cue, 'cue', 300), deadEndSignal: text(a.dead_end_signal, 'dead_end_signal', 300),
+        backtrackNote: text(a.backtrack_note, 'backtrack_note', 300), thinkAhead: optText(a.think_ahead, 300) };
+    case 'quick_replies': {
+      const options = (Array.isArray(a.options) ? a.options : []).slice(0, 4)
+        .map((o) => (typeof o === 'string' ? { text: o.trim() } : { text: optText(o?.text, 160), why: optText(o?.why, 160) || undefined }))
+        .filter((o) => o.text && o.text.length <= 160);
+      if (!options.length) reject('no options');
+      return { type: 'replies', options };
     }
-    case 'note_answer': // private: kept on the server for the answer guard, never shown
-      if (!a.answers?.length) reject('no answers');
-      session.answers = [...new Set([...(session.answers || []), ...a.answers.map(String)])];
+    case 'show_graph': {
+      const fns = (Array.isArray(a.functions) ? a.functions : []).slice(0, 3);
+      if (!fns.length) reject('no functions');
+      const bad = fns.find((f) => !validExpr(f?.expr));
+      if (bad) reject(`can't draw "${bad?.expr}": use only x, numbers, + - * / ^ ( ), sin cos tan sqrt abs log, pi`);
+      const big = (v) => Number.isFinite(v) && Math.abs(v) <= 1e6;
+      if (!(big(a.x_min) && big(a.x_max) && a.x_max > a.x_min)) reject('x_min and x_max must be numbers with x_max bigger');
+      const yMin = big(a.y_min) ? a.y_min : null, yMax = big(a.y_max) ? a.y_max : null;
+      if (yMin !== null && yMax !== null && !(yMax > yMin)) reject('y_max must be bigger than y_min');
+      return { type: 'show_graph', title: optText(a.title, 120), degrees: !!a.degrees, xMin: a.x_min, xMax: a.x_max, yMin, yMax,
+        functions: fns.map((f) => ({ expr: String(f.expr), label: optText(f.label, 80) })),
+        lines: (Array.isArray(a.lines) ? a.lines : []).slice(0, 3).filter((l) => big(l?.y)).map((l) => ({ y: l.y, label: optText(l.label, 80) })) };
+    }
+    case 'note_answer': { // private: kept on the server for the answer guard, never shown
+      const answers = (Array.isArray(a.answers) ? a.answers : []).map((x) => String(x).trim()).filter(Boolean);
+      if (!answers.length) reject('no answers');
+      session.answers = [...new Set([...(session.answers || []), ...answers])];
       return null;
+    }
     default:
       reject(`unknown tool ${tool}`);
   }
