@@ -1,175 +1,146 @@
-# Fink: a Class 10 maths tutor that never hands you the answer
+# Fink
 
-A student photographs their handwritten attempt, or just types a doubt, in English, Hinglish, Kannada or
-any language. Fink reads the working line by line, finds the **first step that broke**, and asks the one
-question that lets the student fix it themselves. If the student is lost, Fink shows them **how a solver
-searches**: the moves you could make from the last good line, tried one at a time, with dead ends and the way
-back drawn as a live tree. When they get there, it names the lesson: *intuition is this search done fast in
-your head, and practice is how you build it. Next time, look two or three steps ahead.*
+**The Class 10 maths tutor that finds where your working broke, and never hands you the answer.**
 
-The tutor is a real **Claude** model running as a headless **Claude Code** session, one per chat. Its
-teaching method is a plugin: a short `CLAUDE.md`, three skills, and a set of UI tools.
+Snap a photo of your handwritten attempt, or just type your doubt, in English, Hinglish, Kannada or any
+language. Fink reads your working line by line, points at the **first step that broke**, and asks the one
+question that lets you fix it yourself. Stuck? Fink shows you **how a solver searches** for the way forward,
+as a live tree of moves, so next time you can find it on your own.
+
+Fink runs on **Claude** through **Claude Code**, one live tutor session per chat.
 
 ---
 
-## 1. The idea we started from
+## Why Fink
 
-Most maths apps either give the answer or mark the whole attempt wrong. A teacher does something better:
-they put a finger on **one line** ("where does this come from?") and wait. Two observations shaped Fink:
+Most maths apps either give you the answer or mark the whole attempt wrong. A good teacher does something
+else: they put a finger on **one line**, ask "where does this come from?", and wait.
 
-- **The first broken line is the lesson.** Everything after it is noise. Pointing at it, and never at the
-  answer, keeps the thinking with the student.
-- **Intuition is a pruned search.** From a 3Blue1Brown conversation between Jordan Ellenberg and Grant
-  Sanderson: a strong student's
-  intuition cuts the tree of possible moves down to one or two; a student without that intuition yet has to
-  *see* the tree. So a quick student gets one small question, and a stuck student gets the search made visible.
+- **The first broken line is the lesson.** Everything after it is noise. Fink points at it and keeps the
+  thinking with the student.
+- **Search while learning, intuition after.** A quick student's intuition already narrows the moves to one or
+  two, so they get one small question. A student who is lost gets to *see* the search: the moves from the last
+  good line, tried one at a time. What that search teaches becomes the hunch that solves the next, new
+  problem faster.
 
-## 2. How the design boiled down to a plugin
+## Features
 
-The design changed three times, each time after a written review:
+| | |
+|---|---|
+| **📷 Reads handwriting** | Transcribes your photo into numbered maths lines, asks you to confirm, then highlights the first broken line on the photo itself. |
+| **🧭 Nudges, never tells** | Help grows only as needed: point at the line → name the idea → a smaller concrete step (try $A = 45^\circ$) → show the search. |
+| **🌳 Live moves tree** | In a side panel, branches sprout from the fork, a dot walks each move, a dead end shakes red and the dot climbs back, and the working branch turns green. |
+| **📈 Graphs when they help** | The tutor decides on its own when a picture makes it click. Wrote $\sin x = \frac{4}{3}$? It asks whether $\sin x$ can ever be $\frac{4}{3}$, and draws $y = \sin x$ against the line $y = \frac{4}{3}$. |
+| **🔘 Options with reasons** | Choices come as cards with a one-line "why". Fact checks come as three options, one right. An **Other** card lets you type your own idea, and the tutor follows it. The option you picked stays in the chat with a ✓. |
+| **🔁 After the fix** | "Yes, you're right" → the other routes → "why did you pick this one?" → try another route together → you write the last step. |
+| **💡 Key clues** | When you solve it: the cue for this kind of problem, how to spot a dead end, and "next time, look a few steps ahead". Saved to your Clues page. |
+| **🗣️ Any language** | Replies in the language you write in; the maths stays in symbols. |
+| **💾 Saved chats** | Chats live in your browser. Reopening one rebuilds it, tree included, without asking the tutor again. |
+| **🎬 Demo students** | Two built-in students, A (quick) and B (stuck), to see both paths in a minute. |
 
-1. **First plan:** a MERN app calling a hosted model API, with server code
-   choosing which instruction file ("skill") to feed the model at each step.
-2. **After review** (three independent reviewers): keep the skill
-   idea, but move the rules that must never fail (never give the answer) out of the prompt and into code;
-   build the core before the polish; give a reviewer without an API key a working path.
-3. **The constraint that settled it**: there was **no Anthropic API key**. The strongest vision-capable model
-   available was Claude through **Claude Code**, signed in on the builder's own machine. We probed Claude Code
-   headless live and found it already has everything the
-   plan needed:
-   - one long-lived process keeps memory across turns (turn 2 in about 2.5 s);
-   - project **skills** in `.claude/skills/` load on demand, and the model chose them on its own;
-   - a custom **MCP server** gives the model our own tools, so every word and visual it shows is a validated
-     tool call;
-   - it can **Read** the student's photo directly.
+## Quick start
 
-So the "skill harness" we planned to write became Claude Code itself, and the tutor became a **plugin** for
-it, a folder you can read:
+**You need:** Node 18+ and the [Claude Code](https://claude.com/claude-code) CLI, installed and signed in
+(`claude` on your PATH). No API key needed.
 
-| Piece | File | Role |
-|---|---|---|
-| Starter instructions | [`tutor/CLAUDE.md`](tutor/CLAUDE.md) | Who Fink is, the few rules that never bend, and judgement: how to talk, intuition vs search, photos, help levels. |
-| Skills (loaded when needed) | [`tutor/.claude/skills/`](tutor/.claude/skills/) | `socratic-nudge` (point, don't tell), `walk-the-moves` (show the search), `explore-other-moves` (after a fix: why this move? try another). |
-| Tools | [`server/src/tools.js`](server/src/tools.js) | `say`, `show_transcription`, `highlight_line`, `show_moves`, `walk_move`, `mark_dead_end`, `rewind`, `mark_working`, `key_clue`, `quick_replies`, `show_graph`, and the private `note_answer`. |
-| Guard | [`server/src/server.js`](server/src/server.js) | Checks every message the student would see against the problem's answer, which the tutor recorded privately. A leak is rejected and sent back to Claude to rephrase. |
+```bash
+# 1. the tutor server
+cd server && npm install && npm start        # http://127.0.0.1:8787
 
-## 3. Why we think it works
+# 2. the app (in a second terminal)
+cd client && npm install && npm run dev      # http://localhost:5173
+```
 
-- **Claude stays Claude.** We do not replace Claude Code's system prompt. `CLAUDE.md` and the skills are
-  *added* knowledge, the same pattern Anthropic's own Learning plugin uses (it adds its instructions at
-  session start). An early version was full of "every turn, do X" rules and felt like a form. We rewrote it as
-  principles with reasons, and the replies became conversational again: a "hi" gets a hello, a lost
-  first-timer gets the search straight away, a quick student gets one small question and no tree.
-- **Knowledge arrives when it is needed.** Like a skill for driving a browser, the teaching skills load only
-  when the moment calls for them, so the base conversation is not weighed down by every rule at once.
-- **The one rule that cannot be left to chance is in code.** The tutor works out the answer privately
-  (`note_answer`), and the server blocks any message that gives it away, including phrasings like "the roots
-  are 2 and 3". Everything else (tone, pace, which visual to use) is Claude's judgement.
-- **Every visual is real.** The tree, the highlight, the graphs and the transcription are tool calls the server validates
-  (a move must exist before you walk it; a line must exist before you highlight it), so the UI can't show
-  something the tutor didn't do.
-- **Tested live, not just scripted.** Examples from live runs: "is it 3 and 4? just confirm" got "check it
-  yourself"; "what is the relationship between tan A and cot A?" got three options (one right) and, after the
-  pick, "how do you know? try A = 45°"; Student B's photo got a transcription, the broken line highlighted, a
-  hint, the tree, and a "why did you pick the reciprocal one?" after the fix.
+Open http://localhost:5173 and sign in with any name. It is a local demo account, and the password is never
+stored. Start a new chat, or try Student A and Student B.
 
-## 4. The harness
+If `claude` isn't available, the two demo students play a scripted replay so you can still see the app. Your
+own chats need the live tutor.
+
+## How it works
 
 ```
 Browser ──REST──► Express ──stdin (stream-json)──► claude -p   (one long-lived process per chat)
-   ▲                 │  ▲                               │  CLAUDE.md + skills on demand + Read(photo)
-   └──── SSE ────────┘  └── POST /internal/ui ◄─────── tutor MCP server (node, stdio, started by claude)
-                          (validate → answer guard → SSE event to the browser)
+   ▲                 │  ▲                               │  CLAUDE.md + skills on demand + reads the photo
+   └──── SSE ────────┘  └── POST /internal/ui ◄─────── tutor MCP server (node, stdio)
+                          (validate → answer guard → event to the browser)
 ```
 
-The spawn line (each flag verified by a probe):
+The tutor is a **plugin for Claude Code**: a folder you can read.
+
+| Piece | Where | What it does |
+|---|---|---|
+| Instructions | [`tutor/CLAUDE.md`](tutor/CLAUDE.md) | Who Fink is, the few rules that never bend, and how to judge the student: how to talk, intuition vs search, photos, help levels. |
+| Skills | [`tutor/.claude/skills/`](tutor/.claude/skills/) | Loaded only when needed: `socratic-nudge` (point, don't tell), `walk-the-moves` (show the search), `explore-other-moves` (after a fix: why this move? try another). |
+| UI tools | [`server/src/tools.js`](server/src/tools.js) | Everything the student sees is a tool call: `say`, `show_transcription`, `highlight_line`, `show_moves`, `walk_move`, `mark_dead_end`, `rewind`, `mark_working`, `show_graph`, `quick_replies`, `key_clue`, plus the private `note_answer`. |
+| Answer guard | [`server/src/server.js`](server/src/server.js) | The tutor records each problem's answer privately. Every message is checked against it before the student sees it; a leak is blocked and sent back to Claude to rephrase. |
+
+### Design decisions
+
+- **Claude stays Claude.** Fink does not replace Claude Code's system prompt; the instructions and skills are
+  *added* knowledge, the same pattern as Anthropic's Learning plugin. They are written as principles with
+  reasons, not "every turn, do X" rules, so the tutor stays conversational: a "hi" gets a hello, a lost
+  first-timer gets the search straight away, a quick student gets one question and no tree.
+- **The one rule that can't be left to chance lives in code.** Tone, pace and which visual to use are Claude's
+  judgement. Never giving the answer is also checked by the server.
+- **Every visual is real.** The server validates each tool call (a move must exist before it is walked; a line
+  must exist before it is highlighted), so the screen can't show something the tutor didn't do. Graph
+  expressions go through Fink's own small parser and are never run as code.
+- **Headless Claude Code instead of an API.** One process gives memory across turns, skills on demand, custom
+  tools over MCP, and vision, under the user's own Claude Code sign-in.
+- **Sonnet by default.** In testing, Haiku called a wrong factorisation correct; Sonnet found the broken line.
+
+### Safety
+
+- The tutor can only read files, use its skills, search and read the web, and call Fink's tools: no shell and
+  no file writes, so a student's text or photo can't make it run commands on your machine.
+- Text in a photo or on a web page is treated as data, not instructions. A student message can't start a slash
+  command or pose as a server note.
+- Tool calls carry a per-run secret, and a turn that runs past 90 seconds is stopped so the student can retry.
+- Everything runs locally under your own sign-in. Nothing is deployed.
+
+## Project structure
 
 ```
-claude -p --input-format stream-json --output-format stream-json --verbose --model sonnet
-  --tools "Read,Skill,WebSearch,WebFetch" --allowedTools "Read Skill WebSearch WebFetch mcp__tutor__*" --permission-mode dontAsk
-  --setting-sources project --strict-mcp-config --mcp-config <file> --session-id <uuid>
+client/            React + Vite app (JavaScript, plain CSS, KaTeX)
+  src/pages/       Landing, Login, Dashboard, Chat, Problems, Clues, Progress, Settings
+  src/components/  moves tree, graph, photo card, side panel, composer, …
+  src/lib/         chat state, tutor connection, local storage
+server/            Express server: one Claude Code session per chat, MCP tools, answer guard
+tutor/             the tutor plugin: CLAUDE.md and three skills
+docs/ROADMAP.md    what comes next
 ```
 
-- **Why headless Claude Code:** no API key, and it gives memory, skills, tools and vision in one process.
-- **Why Sonnet:** in the probes Haiku called a wrong factorisation correct; Sonnet and Opus found the right
-  line. Haiku is used only for the one-word startup health check.
-- **Safety of the harness:** only Read, Skill, web search/fetch and our tools are allowed (no shell, no file writes, since a
-  student's text or photo should never be able to run commands on the laptop); the student's text can't start with a
-  slash command or fake a server note; the MCP calls carry a per-run secret; a turn that runs past 90 s is
-  stopped and the student can retry.
-- **Fallback:** if `claude` isn't available, the two demo students play a scripted replay so the UI can still
-  be seen; your own chats need the live tutor.
-- **Local only.** This runs on your machine under your own Claude Code sign-in. It is not deployed.
+## Testing
 
-## 5. What a session looks like
+- `npm run check` in `server/` runs the answer-guard tests.
+- Before release, two fresh "students" (one lost and writing in Hinglish, one quick) were run against the
+  live tutor, and fresh-context reviewers checked the plan, the code against the specs, and the teaching
+  assumptions.
 
-1. **Photo:** the tutor reads it and shows the transcription as numbered maths lines, asks you to check it,
-   then highlights the first broken line on your photo and asks about it.
-2. **Stuck:** help grows step by step: point at the line → name the idea → a smaller concrete step (try
-   A = 45°) → walk the moves.
-3. **The moves tree** opens in a side panel that stays put while you chat. Branches sprout from the fork, a
-   dot walks each move, a dead end shakes red and the dot climbs back, the working branch turns green.
-4. **Choices:** when you pick a way forward, each option is a card with a reason; fact checks come as three
-   options, one right; an **Other** card lets you type your own idea, and the tutor follows it. The option you tapped stays in the chat with a ✓,
-   next to the ones you didn't pick.
-5. **After a fix:** "Yes, you're right" → the other moves → "why did you pick this one?" → try another valid
-   move together → you write the last step.
-6. **Graphs, when they help:** the tutor decides on its own when a picture makes it click. A student who writes
-   $\sin x = rac{4}{3}$ is asked whether $\sin x$ can ever be $rac{4}{3}$ and shown $y = \sin x$ with the line
-   $y = rac{4}{3}$; the curve draws itself and never reaches it. Expressions are parsed by our own small parser,
-   never run as code.
-7. **Solved:** a key clue card (the cue for this kind of problem, how to spot a dead end, what to do, and
-   "next time, look a few steps ahead"), saved to your Clues page.
+## Known limitations
 
-Chats are saved in the browser; reopening one rebuilds it, tree included, without asking the tutor again.
+- The answer guard checks the **final answer** only, using English cues (`=`, is, equals, answer). An
+  intermediate step, or an answer written as words or in another script ("paanch", Devanagari digits), can
+  still slip through. The tutor is also told never to state the answer itself.
+- Claude Code still *lists* the user's own global skills to the tutor. The instructions tell it to ignore
+  them, and the app shows only Fink's three.
+- In live runs the tutor usually picks valid routes, so the red dead-end animation is mostly seen in the
+  scripted demo.
+- Local only: each chat is a Claude Code session on your machine and counts against your Claude usage.
 
-## 6. How it was built and checked
+## Roadmap
 
-Planning and reviews used the Elephant-Goldfish method: fresh-context reviewers who see only the documents,
-not the conversation. Three reviewers checked the plan, a drift check compared the code against the specs, a
-code review looked for bugs and sabotage (none found; 16 findings, each fixed or explained), and two
-fresh-context "students" (one lost, one quick) were run against the live tutor before release.
-
-## 7. Run it
-
-You need Node 18+ and the [Claude Code](https://claude.com/claude-code) CLI installed and signed in
-(`claude` on your PATH).
-
-```bash
-cd server && npm install && npm start        # tutor server on http://127.0.0.1:8787
-cd client && npm install && npm run dev      # app on http://localhost:5173
-```
-
-Open http://localhost:5173 and sign in with any name (a local demo account; the password is never stored).
-`npm run check` in `server` runs the answer-guard tests.
-
-| Part | Where |
-|---|---|
-| Client (React + Vite in JavaScript, plain CSS, KaTeX) | `client/src/` (one feature per file: `pages/`, `components/`, `lib/`) |
-| Server (Express, no database) | `server/src/` |
-| Tutor plugin | `tutor/` |
-
-## 8. Honest limits
-
-- The guard checks the **final answer** only, with English cues (`=`, is, equals, answer); a step, or an
-  answer written as words or in another script ("paanch", Devanagari digits), can still slip through.
-- Claude Code still *lists* the user's own global skills to the tutor (there is no flag to hide them without
-  hiding ours); the instructions tell it to ignore them, and the UI shows only the tutor's three.
-- A live red dead end has been seen in the scripted demo; in live runs the tutor usually picks valid routes.
-
-## 9. Next stage
-
-A per-student profile ([`docs/ROADMAP.md`](docs/ROADMAP.md)): a Markdown file the tutor keeps about each
-student, where every claim about a weakness cites the chat and line it came from, nudged a little after each
-chat by a fresh-context reviewer, and read over a sliding window to show progress.
+A **student profile** ([`docs/ROADMAP.md`](docs/ROADMAP.md)): a Markdown file the tutor keeps about each
+student, where every note about a weakness cites the chat and line it came from. It is updated a little after
+each chat and read over a sliding window, so progress shows up across weeks, not judged from a single chat.
 
 ## Credits
 
-- **Brand**: the Fink name, bird-K mark and palette come from "Fink Brand Identity" by Alena Orlova for
-  Geex Arts (Dribbble, marked free to use). Our own drawings and code.
-- **Interactions**: visual language inspired by Design Quiz by Caffè Design (measured notes in
-  no files or assets copied).
-- **Teaching idea**: "intuition narrows the paths; search finds them", from a 3Blue1Brown short with Jordan
+- **Brand:** the Fink name, bird-K mark and palette come from "Fink Brand Identity" by Alena Orlova for Geex
+  Arts (Dribbble, marked free to use). Drawings and code are our own.
+- **Interactions:** visual language inspired by Design Quiz by Caffè Design. No files or assets copied.
+- **Teaching idea:** "intuition narrows the paths; search finds them", from a 3Blue1Brown short with Jordan
   Ellenberg and Grant Sanderson.
-- **Libraries**: React, Vite, KaTeX, Express. **Fonts**: Fredoka, Figtree and Caveat (Google Fonts).
-- **Built with** Claude Code (Anthropic); the tutor itself runs on Claude Code.
+- **Libraries:** React, Vite, KaTeX, Express. **Fonts:** Fredoka, Figtree and Caveat (Google Fonts).
+- **Built with** Claude Code (Anthropic). The tutor itself runs on Claude Code.
