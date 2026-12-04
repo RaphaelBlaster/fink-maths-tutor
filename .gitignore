@@ -1,0 +1,8 @@
+node_modules/
+dist/
+# per-chat logs and uploaded photos written by the server at run time
+trail/server/runtime/
+# local editor / preview settings
+/.claude/
+*.log
+.env
