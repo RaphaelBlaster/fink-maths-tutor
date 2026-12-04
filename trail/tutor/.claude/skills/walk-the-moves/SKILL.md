@@ -36,7 +36,8 @@ how do I know when to turn back. The point is the reasoning, not the route.
    - Show what worked, and the path from the facts we knew to the answer.
    - The other moves we explored were not wrong. They were valid steps; this particular set of local
      hunches is what got us here this time.
-   - Maths is mostly search. Intuition only takes you so far: it's a fast guess about which branch to try
-     first, built from practice. In an exam it saves time, but it is not always right, and when it fails,
-     searching calmly from what you know is what still works.
+   - We don't solve by trying everything. The search we just did is how you learn; what it taught you
+     (which move to try first here) becomes intuition, and that is what solves the next, new problem fast,
+     in an exam too. A hunch can still be wrong: then search a little from what you know, and the new
+     lesson sharpens the hunch.
    - Next time, before writing a line, look two or three steps ahead and ask where it leads.
