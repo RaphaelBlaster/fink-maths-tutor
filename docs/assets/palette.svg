@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 132" width="840" height="132" role="img" aria-label="Fink palette">
+<rect x="6" y="6" width="128" height="64" rx="16" fill="#000000" stroke="#000" stroke-width="3"/>
+<text x="10" y="94" font-family="Figtree, system-ui, sans-serif" font-size="16" font-weight="700" fill="#1e181b">Ink <tspan font-weight="400" fill="#6b6468">#000000</tspan></text>
+<text x="10" y="116" font-family="Figtree, system-ui, sans-serif" font-size="14" fill="#6b6468">lines, text</text>
+<rect x="146" y="6" width="128" height="64" rx="16" fill="#4400ff" stroke="#000" stroke-width="3"/>
+<text x="150" y="94" font-family="Figtree, system-ui, sans-serif" font-size="16" font-weight="700" fill="#1e181b">Blue <tspan font-weight="400" fill="#6b6468">#4400ff</tspan></text>
+<text x="150" y="116" font-family="Figtree, system-ui, sans-serif" font-size="14" fill="#6b6468">action, focus</text>
+<rect x="286" y="6" width="128" height="64" rx="16" fill="#ffcd4d" stroke="#000" stroke-width="3"/>
+<text x="290" y="94" font-family="Figtree, system-ui, sans-serif" font-size="16" font-weight="700" fill="#1e181b">Yellow <tspan font-weight="400" fill="#6b6468">#ffcd4d</tspan></text>
+<text x="290" y="116" font-family="Figtree, system-ui, sans-serif" font-size="14" fill="#6b6468">current step</text>
+<rect x="426" y="6" width="128" height="64" rx="16" fill="#74b81f" stroke="#000" stroke-width="3"/>
+<text x="430" y="94" font-family="Figtree, system-ui, sans-serif" font-size="16" font-weight="700" fill="#1e181b">Green <tspan font-weight="400" fill="#6b6468">#74b81f</tspan></text>
+<text x="430" y="116" font-family="Figtree, system-ui, sans-serif" font-size="14" fill="#6b6468">this works</text>
+<rect x="566" y="6" width="128" height="64" rx="16" fill="#ff5a62" stroke="#000" stroke-width="3"/>
+<text x="570" y="94" font-family="Figtree, system-ui, sans-serif" font-size="16" font-weight="700" fill="#1e181b">Red <tspan font-weight="400" fill="#6b6468">#ff5a62</tspan></text>
+<text x="570" y="116" font-family="Figtree, system-ui, sans-serif" font-size="14" fill="#6b6468">goes nowhere</text>
+<rect x="706" y="6" width="128" height="64" rx="16" fill="#e6dfe2" stroke="#000" stroke-width="3"/>
+<text x="710" y="94" font-family="Figtree, system-ui, sans-serif" font-size="16" font-weight="700" fill="#1e181b">Soft grey <tspan font-weight="400" fill="#6b6468">#e6dfe2</tspan></text>
+<text x="710" y="116" font-family="Figtree, system-ui, sans-serif" font-size="14" fill="#6b6468">surfaces</text>
+</svg>

@@ -1,6 +1,18 @@
-# Fink
+<p align="center">
+  <img src="docs/assets/logo.svg" alt="Fink" width="300">
+</p>
 
-**The Class 10 maths tutor that finds where your working broke, and never hands you the answer.**
+<h3 align="center">The Class 10 maths tutor that finds where your working broke, and never hands you the answer.</h3>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#design-philosophy">Design philosophy</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#roadmap">Roadmap</a>
+</p>
+
+---
 
 Snap a photo of your handwritten attempt, or just type your doubt, in English, Hinglish, Kannada or any
 language. Fink reads your working line by line, points at the **first step that broke**, and asks the one
@@ -37,6 +49,60 @@ else: they put a finger on **one line**, ask "where does this come from?", and w
 | **🗣️ Any language** | Replies in the language you write in; the maths stays in symbols. |
 | **💾 Saved chats** | Chats live in your browser. Reopening one rebuilds it, tree included, without asking the tutor again. |
 | **🎬 Demo students** | Two built-in students, A (quick) and B (stuck), to see both paths in a minute. |
+
+## Design philosophy
+
+Fink should feel like a friendly maths notebook, not an exam portal. Every design choice serves one goal:
+**keep the student's own thinking at the centre of the screen.**
+
+### The mark
+
+<img src="docs/assets/logo.svg" alt="" width="150" align="right">
+
+A **K whose stem is a small bird**: a finch (*Fink* in German), small, quick and curious, the way we want a
+student to approach a problem. The lowercase, rounded wordmark keeps it approachable for a 15-year-old,
+and the black app tile makes the bird read clearly at any size.
+
+### Colour carries meaning, never decoration
+
+<img src="docs/assets/palette.svg" alt="Fink palette: ink, blue, yellow, green, red, soft grey" width="100%">
+
+The same few colours mean the same thing everywhere: in the chat, on the photo, in the moves tree.
+
+- **Ink black** draws every outline in thick 3px strokes, like a marker on paper.
+- **Blue** is the only "you can act here" colour: hover, focus, the option you picked.
+- **Yellow** is a highlighter: the line you're working on right now.
+- **Green** means *this works*. **Red** means *this looks right but goes nowhere*. It is never used to say
+  "wrong!"; a dead end always comes with a reason.
+- **Soft grey** and **graph-paper grid** backgrounds keep the page calm so the maths stands out.
+
+### Three typefaces, three voices
+
+| Typeface | Voice | Used for |
+|---|---|---|
+| **Fredoka** | the app | headings, the wordmark, buttons: rounded and friendly |
+| **Figtree** | the tutor | chat and body text: plain and easy to read |
+| **Caveat** | the student | handwritten working, so the student's own lines look like their own |
+
+Maths is always typeset with KaTeX, so a fraction looks like a fraction in every language.
+
+### Motion explains, it doesn't decorate
+
+- Things arrive with a soft **spring**, rising from below, one idea at a time, the way a teacher writes on a
+  board.
+- The moves tree **grows step by step**: branches sprout, a dot walks each move, a dead end shakes and the dot
+  climbs back. The animation *is* the explanation of how a search works.
+- Graphs **draw themselves** left to right, so the eye follows the curve to the point that matters.
+- **Reduce motion** in Settings turns all of it off.
+
+### Principles
+
+1. **The student's working is the hero.** Their photo and their lines get the space; the tutor's messages
+   stay short.
+2. **One idea per message.** Short replies, one question, then wait.
+3. **Point, don't tell.** The interface has no "show answer" button, by design.
+4. **Calm when wrong.** No red crosses or scores; a broken line is a place to look, not a failure.
+5. **Always a way out.** Every set of options has an **Other** card, so the student is never boxed in.
 
 ## Quick start
 
