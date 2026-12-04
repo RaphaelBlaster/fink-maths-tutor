@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="480" viewBox="0 0 1400 480" role="img" aria-labelledby="title">
+  <title id="title">Fink</title>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ada5a9" stroke-opacity="0.45" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- graph-paper card -->
+  <rect x="4" y="4" width="1392" height="472" rx="30" fill="#fff"/>
+  <rect x="4" y="4" width="1392" height="472" rx="30" fill="url(#grid)"/>
+  <rect x="4" y="4" width="1392" height="472" rx="30" fill="none" stroke="#000" stroke-width="4"/>
+
+  <!-- icon + wordmark, centred as one group (icon 168, gap 52, word 361 wide) -->
+  <g transform="translate(410 156)">
+    <rect width="168" height="168" rx="38" fill="#000"/>
+    <g transform="translate(18 18) scale(1.32)">
+      <path d="M33 82 Q30 82 30 78 L30 42 Q30 22 44 20 Q55 19 56 31 L56 78 Q56 82 52 82 Z" fill="#fff"/>
+      <path d="M31 30 L18 35 L31 38 Z" fill="#fff"/>
+      <path d="M54 60 Q60 42 82 20 Q86 46 60 64 Z" fill="#fff"/>
+      <path d="M54 58 L80 80 Q82 84 77 84 L64 84 Q60 84 58 80 L50 66 Z" fill="#fff"/>
+      <circle cx="44" cy="31" r="4" fill="#0f1a24"/>
+    </g>
+  </g>
+
+  <!-- "fink" drawn as rounded strokes (baseline at y=0) -->
+  <g transform="translate(644 324) scale(1.22)" fill="none" stroke="#000" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 0 V-96 Q20 -130 56 -130"/>
+    <path d="M0 -84 H50"/>
+    <path d="M86 0 V-84"/>
+    <path d="M124 0 V-84 M124 -48 Q124 -88 158 -88 Q192 -88 192 -48 V0"/>
+    <path d="M230 0 V-130 M230 -34 L276 -84 M246 -50 L280 0"/>
+  </g>
+  <circle cx="749" cy="180" r="16" fill="#000"/>
+</svg>
