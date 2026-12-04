@@ -19,11 +19,10 @@
   <a href="#inspiration-and-credits">Credits</a>
 </p>
 
-<p align="center">
-  <a href="docs/assets/fink-explainer.mp4"><img src="docs/assets/fink-explainer-poster.jpg" width="100%" alt="Watch the Fink explainer video (1 minute 38 seconds)"></a>
-</p>
+https://github.com/user-attachments/assets/0fa5ca48-71ba-46b9-afcf-5372f0633583
 
-<p align="center"><a href="docs/assets/fink-explainer.mp4">Watch the 98-second explainer</a>, with footage from the real app.</p>
+<p align="center">Fink in 98 seconds, with footage from the real app. Sound on.
+<a href="docs/assets/fink-explainer.mp4">Download the video</a>.</p>
 
 Fink is a Class 10 maths tutor that finds where your working broke, and never hands you the answer. Snap a
 photo of your handwritten attempt, or type your doubt in English, Hinglish, Kannada or any language. Fink reads
