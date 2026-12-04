@@ -40,7 +40,7 @@ It is built on a simple idea: **the first broken line is the lesson.**
 | **Nudges, never tells** | Help grows only as needed: point at the line, name the idea, offer a smaller concrete step (try $A = 45^\circ$), then show the search. |
 | **Live moves tree** | Branches sprout from the fork, a dot walks each move, a dead end shakes red and the dot climbs back, and the working branch turns green. |
 | **Graphs when they help** | The tutor decides when a picture makes it click. Wrote $\sin x = \frac{4}{3}$? It asks whether $\sin x$ can ever be $\frac{4}{3}$ and draws $y = \sin x$ against the line $y = \frac{4}{3}$. |
-| **Options with reasons** | Choices come as cards with a one-line reason. Fact checks come as three options, one right. An **Other** card lets you type your own idea. Your pick stays in the chat. |
+| **Pick, then explain** | Each step comes as cards: one right and two mistakes students really make, in a shuffled order, with no reasons attached. You pick, then say how you know. An **Other** card lets you type your own idea. Your pick stays in the chat. |
 | **Search, then intuition** | A quick student gets one small question. A lost student sees the search, and learns that the hunch it leaves behind is what solves the next problem faster. |
 | **Key clues** | When you solve it: the cue for this kind of problem, how to spot a dead end, and what to look for a few steps ahead. Saved to your Clues page. |
 | **Any language** | Replies in the language you write in; the maths stays in symbols. |

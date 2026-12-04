@@ -247,7 +247,7 @@ function Session({ chatId, init }) {
           {!state.running && !typing && state.replies.length > 0 && (<div className="replies">
             <div className="opts">
               {state.replies.map((r, i) => (<button key={r.text} className="opt enter" style={{ animationDelay: `${i * 70}ms` }} onClick={() => send({ text: r.text }, r.text, { options: state.replies, index: i })}>
-                <b><RichText text={r.text} /></b>{r.why && <span><RichText text={r.why} /></span>}
+                <b><RichText text={r.text} /></b>
               </button>))}
               <button className="opt other enter" style={{ animationDelay: `${state.replies.length * 70}ms` }} onClick={() => document.querySelector('.cbar textarea')?.focus()}>
                 <b>Other</b><span>I have my own idea, I'll type it</span>

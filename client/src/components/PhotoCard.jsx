@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Tex } from './ui';
+import { Tex, RichText } from './ui';
 
 /** yRange may be fractions (0..1) or percents; return percents. */
 const pct = (r) => { const k = Math.max(r[0], r[1]) <= 1 ? 100 : 1; return [r[0] * k, r[1] * k]; };
@@ -37,7 +37,7 @@ export function TranscriptionCard({ lines, highlight, confirmed, running, latest
         <span className="tnum">{l.index + 1}</span>
         {editing
           ? <input className="tinput" aria-label={`Line ${l.index + 1}`} value={draft[l.index] ?? l.latex} onChange={(e) => setDraft({ ...draft, [l.index]: e.target.value })} />
-          : <span className="tline"><Tex tex={l.latex} /></span>}
+          : <span className="tline">{l.latex.includes('$') ? <RichText text={l.latex} /> : <Tex tex={l.latex} />}</span>}
         {l.confidence === 'low' && <span className="tlow">Couldn't read this clearly</span>}
         {l.confidence === 'med' && !editing && <span className="tmed" title="We weren't fully sure about this line">check</span>}
       </li>))}

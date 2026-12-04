@@ -11,4 +11,6 @@ description: How to nudge a student towards the broken step without telling them
 - Name what is right first: "Lines 1 and 2 are good."
 - If the student guesses, ask them to check the guess, don't confirm it straight away.
 - If the student says "just tell me", say you'll make the step smaller, and ask a smaller question.
-- Quick replies are in the student's voice, e.g. "I'm not sure", "Show me a smaller step", never the answer.
+- Quick replies are only the choice, never its reason: candidate results when you ask for one (one right,
+  two real mistakes), otherwise short replies in the student's voice ("I'm not sure", "Show me a smaller
+  step"). Never the answer.

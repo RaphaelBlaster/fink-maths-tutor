@@ -32,3 +32,32 @@ remembers its own hints). Today every chat starts from zero.
 After each chat: one Haiku call reads the transcript and the current `student.md`, and returns at most three
 cited changes (add, strengthen, fade). At the start of a chat the tutor reads `student.md` as background, the
 same way it reads its skills: extra knowledge, not a script.
+
+# Later: watch how the student got there (not built yet)
+
+Status: idea from the builder, 4 Dec 2026. Not reviewed. GLM 5.4's video API not checked yet.
+
+## The problem
+
+A photo shows only where the working ended up. It hides the order: which line came first, where the student
+paused, what they wrote and crossed out, which option they almost picked. That order is how they arrived at
+the answer, and it is what tells a lucky guess from a real line of reasoning.
+
+## The idea
+
+The student records themselves solving (a phone camera over the page, or the screen while they write). A model
+that understands video natively, such as GLM 5.4, follows the working over time and returns a timeline: each
+step, when it was written, long pauses, corrections. The tutor reads that timeline as data, the same way it
+reads a photo today, and asks about the moment that matters ("you stopped for a while before line 3: what were
+you weighing?").
+
+## Weak points to settle before building
+
+- **Privacy.** These are minors on camera. Record only the page, keep video on the device or delete it after the
+  timeline is made, and ask before every recording.
+- **Cost and speed.** Video is far bigger than a photo. Short clips, low frame rate, and only when the student
+  asks for a review of how they solved it.
+- **Trust.** The timeline is the model's reading of a video and can be wrong, like a transcription. Show it to the
+  student to confirm, as with photo lines.
+- **Second model.** The tutor stays on Claude; the video model is a separate reader whose output is data, never
+  instructions.

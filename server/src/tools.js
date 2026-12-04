@@ -20,7 +20,7 @@ export function validExpr(expr) {
 export const TOOLS = [
   { name: 'say', description: 'The ONLY way to talk to the student. Short: 1-3 sentences, or a few worked lines when explaining a method. Use $...$ for maths. Never state the final answer.',
     inputSchema: obj({ text: str }, ['text']) },
-  { name: 'show_transcription', description: 'Show what you read from the photo, one entry per written line. y_top/y_bottom: the line\'s position as fractions (0-1) of the image height. confidence: how sure you are you read the line right (high, med = probably, low = could not read it clearly); be honest, the student is asked to check med and low lines.',
+  { name: 'show_transcription', description: 'Show what you read from the photo, one entry per written line. latex: the line as written; when it mixes words and maths, put the maths in $...$ and the words outside.y_top/y_bottom: the line\'s position as fractions (0-1) of the image height. confidence: how sure you are you read the line right (high, med = probably, low = could not read it clearly); be honest, the student is asked to check med and low lines.',
     inputSchema: obj({ lines: { type: 'array', items: obj({ latex: str, confidence: { enum: ['high', 'med', 'low'] }, y_top: { type: 'number' }, y_bottom: { type: 'number' } }, ['latex', 'confidence']) } }, ['lines']) },
   { name: 'highlight_line', description: 'Highlight a transcribed line (0-based). tone: broken (first broken step), deadend (valid but goes nowhere), fixed.',
     inputSchema: obj({ index: { type: 'integer' }, tone: { enum: ['broken', 'deadend', 'fixed'] } }, ['index', 'tone']) },
@@ -35,8 +35,8 @@ export const TOOLS = [
   { name: 'mark_working', description: 'Mark a move as one that works.', inputSchema: id },
   { name: 'key_clue', description: 'At the end: the clue to remember for this kind of problem.',
     inputSchema: obj({ cue: str, dead_end_signal: str, backtrack_note: str, think_ahead: str }, ['cue', 'dead_end_signal', 'backtrack_note']) },
-  { name: 'quick_replies', description: '2-4 tap-to-send options in the student\'s voice. Each can carry a one-line "why" (why someone might pick it, never which one works). The student can always type their own way instead. Never the answer.',
-    inputSchema: obj({ options: { type: 'array', items: { anyOf: [str, obj({ text: str, why: str }, ['text'])] } } }, ['options']) },
+  { name: 'quick_replies', description: '2-4 tap-to-send cards. Each card is only the choice, never the reasoning for it (no "since…", "because…"). When you ask for a result, give candidate results: one right, the rest mistakes students really make. The server shuffles them. The student can always type their own way instead. Never the problem\'s final answer.',
+    inputSchema: obj({ options: { type: 'array', items: str } }, ['options']) },
   { name: 'show_graph', description: 'Draw a graph in the chat when a picture makes it click (e.g. y = sin x against y = 4/3, or a parabola to see where its roots lie). expr uses x, numbers, + - * / ^ ( ), sin cos tan sqrt abs log, pi. degrees: true makes sin/cos/tan take degrees. lines: horizontal lines like y = 4/3. Never label the answer on it.',
     inputSchema: obj({ title: str, functions: { type: 'array', items: obj({ expr: str, label: str }, ['expr']) }, x_min: num, x_max: num, y_min: num, y_max: num,
       degrees: { type: 'boolean' }, lines: { type: 'array', items: obj({ y: num, label: str }, ['y']) } }, ['functions', 'x_min', 'x_max']) },
@@ -99,10 +99,14 @@ export function toEvent(tool, a, session) {
       return { type: 'key_clue', cue: text(a.cue, 'cue', 300), deadEndSignal: text(a.dead_end_signal, 'dead_end_signal', 300),
         backtrackNote: text(a.backtrack_note, 'backtrack_note', 300), thinkAhead: optText(a.think_ahead, 300) };
     case 'quick_replies': {
+      // a card is only the choice: no reason attached, and its place in the row says nothing
       const options = (Array.isArray(a.options) ? a.options : []).slice(0, 4)
-        .map((o) => (typeof o === 'string' ? { text: o.trim() } : { text: optText(o?.text, 160), why: optText(o?.why, 160) || undefined }))
+        .map((o) => ({ text: optText(typeof o === 'string' ? o : o?.text, 160) }))
         .filter((o) => o.text && o.text.length <= 160);
       if (!options.length) reject('no options');
+      const reasoned = options.find((o) => /\b(since|because)\b|∵/i.test(o.text));
+      if (reasoned) reject(`"${reasoned.text}" carries its reasoning: give only the choice, and ask for the reason after they pick`);
+      for (let i = options.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [options[i], options[j]] = [options[j], options[i]]; }
       return { type: 'replies', options };
     }
     case 'show_graph': {
