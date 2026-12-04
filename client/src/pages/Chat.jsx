@@ -128,8 +128,11 @@ function Session({ chatId, init }) {
     brain.current = b;
     let alive = true;
     b.start((ev) => {
-      if (alive)
-        dispatch({ type: 'event', e: ev });
+      if (!alive)
+        return;
+      if (ev.type === 'chat_title') // the tutor named the chat: that becomes its heading in the chat list
+        upsertChat({ id: chatId, title: ev.title });
+      dispatch({ type: 'event', e: ev });
     });
     if (!restored && !demo && (init.question || init.photoUrl)) { // own chat: the first message goes to the tutor
       const input = { photoUrl: init.photoUrl, text: init.question };

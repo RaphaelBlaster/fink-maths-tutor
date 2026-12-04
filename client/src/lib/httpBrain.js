@@ -1,3 +1,17 @@
+// The live tutor: chats are kept by the server (MongoDB) and belong to the signed-in student. The sign-in token
+// is an httpOnly cookie, so the browser sends it with every request and with the event stream.
+const json = { 'content-type': 'application/json' };
+
+/** Sign in to the server with the name only (the password never leaves this browser). Keeps the same user
+    when this browser is already signed in, so their chats and photos stay theirs. */
+let signedIn = null;
+export function signIn(name) {
+  signedIn ??= fetch('/api/auth/demo', { method: 'POST', headers: json, body: JSON.stringify({ name: name || '' }) })
+    .then((r) => { if (!r.ok) throw new Error(); })
+    .catch((e) => { signedIn = null; throw e; });
+  return signedIn;
+}
+
 export class HttpBrain {
   opts;
   resume;
@@ -17,25 +31,41 @@ export class HttpBrain {
     });
   }
   async connect() {
+    await signIn(this.opts.name);
     let from = 0;
-    // Reopened chat that the server still has: listen from where we left off.
-    if (this.resume.serverId && (await fetch(`/api/sessions/${this.resume.serverId}`)).ok) {
+    // A chat the server keeps: listen from where we left off.
+    if (this.resume.serverId && (await fetch(`/api/chats/${this.resume.serverId}`)).ok) {
       this.id = this.resume.serverId;
       from = this.resume.seen ?? 0;
     }
     else {
-      const r = await fetch('/api/sessions', {
-        method: 'POST', headers: { 'content-type': 'application/json' },
+      const r = await fetch('/api/chats', {
+        method: 'POST', headers: json,
         body: JSON.stringify({ ...this.opts, transcript: this.resume.transcript }),
       });
       if (!r.ok)
         throw new Error();
       this.id = (await r.json()).id;
     }
-    this.source = new EventSource(`/api/sessions/${this.id}/events?from=${from}`);
+    this.listen(from);
+  }
+  /** The chat's event stream from event `from` on. The browser retries a dropped stream by itself, but gives up
+      for good on an error reply (e.g. while the server restarts), so then reopen it after the last event seen. */
+  listen(from) {
+    this.next = from;
+    this.source = new EventSource(`/api/chats/${this.id}/events?from=${from}`);
     if (this.closed)
       this.source.close(); // the chat was left while we were connecting
-    this.source.onmessage = (m) => this.onEvent(JSON.parse(m.data));
+    this.source.onmessage = (m) => {
+      const e = JSON.parse(m.data);
+      if (e.seq !== undefined)
+        this.next = e.seq + 1;
+      this.onEvent(e);
+    };
+    this.source.onerror = () => {
+      if (!this.closed && this.source.readyState === EventSource.CLOSED)
+        setTimeout(() => { if (!this.closed) this.listen(this.next); }, 2000);
+    };
   }
   async send(input) {
     if (!(await this.ready)) {
@@ -44,17 +74,23 @@ export class HttpBrain {
       return;
     }
     const fail = (message) => { this.onEvent({ type: 'error', message, retryable: true }); this.onEvent({ type: 'turn_done' }); };
-    let photo;
-    try {
-      photo = input.photoUrl ? await toPng(input.photoUrl) : undefined;
-    }
-    catch {
-      return fail("Couldn't read that photo. Try another one.");
+    // The photo goes into the student's library first; the turn only names it.
+    let photoId;
+    if (input.photoUrl) {
+      try {
+        const r = await fetch('/api/photos', { method: 'POST', headers: json, body: JSON.stringify({ dataUrl: await toPng(input.photoUrl) }) });
+        if (!r.ok)
+          throw new Error();
+        photoId = (await r.json()).id;
+      }
+      catch {
+        return fail("Couldn't read that photo. Try another one.");
+      }
     }
     await this.stopping; // Retry = stop + send: let the stop reach the server first
-    const r = await fetch(`/api/sessions/${this.id}/turns`, {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ text: input.text, photo, confirmTranscript: input.confirmTranscript, recapRequested: input.recapRequested, forceSkill: input.forceSkill }),
+    const r = await fetch(`/api/chats/${this.id}/turns`, {
+      method: 'POST', headers: json,
+      body: JSON.stringify({ text: input.text, photoId, confirmTranscript: input.confirmTranscript, recapRequested: input.recapRequested, forceSkill: input.forceSkill }),
     }).catch(() => null);
     // 409 means a turn is still running; don't send turn_done for it, or the UI would unlock too early.
     if (r?.status === 409)
@@ -72,7 +108,7 @@ export class HttpBrain {
   }
   stop() {
     if (this.id)
-      this.stopping = fetch(`/api/sessions/${this.id}/stop`, { method: 'POST' }).catch(() => { });
+      this.stopping = fetch(`/api/chats/${this.id}/stop`, { method: 'POST' }).catch(() => { });
   }
 }
 

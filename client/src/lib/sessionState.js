@@ -78,5 +78,7 @@ export function reducer(s, a) {
     case 'show_graph': return push(base, { kind: 'graph', graph: e });
     case 'replies': return { ...base, replies: e.options.map((o) => (typeof o === 'string' ? { text: o } : o)) };
     case 'error': return { ...push(dropErrors(flushTx(base)), { kind: 'error', message: e.message, retryable: e.retryable }), running: false, label: '' };
+    case 'chat_title': return { ...base, title: e.title };
+    default: return base; // an event this version doesn't draw: count it, so a reopened chat resumes after it
   }
 }
