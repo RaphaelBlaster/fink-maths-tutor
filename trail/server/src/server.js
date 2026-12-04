@@ -77,7 +77,7 @@ function log(s, o) {
 
 function startClaude(s) {
   const args = ['-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose',
-    '--model', MODEL, '--tools', 'Read,Skill', '--allowedTools', 'Read Skill mcp__tutor__*',
+    '--model', MODEL, '--tools', 'Read,Skill,WebSearch,WebFetch', '--allowedTools', 'Read Skill WebSearch WebFetch mcp__tutor__*',
     '--permission-mode', 'dontAsk', '--setting-sources', 'project', '--strict-mcp-config', '--mcp-config', s.mcpConfig,
     ...(s.started ? ['--resume', s.claudeId] : ['--session-id', s.claudeId])];
   s.started = true;
