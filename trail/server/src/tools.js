@@ -4,6 +4,18 @@
 const obj = (properties, required) => ({ type: 'object', properties, required });
 const str = { type: 'string' };
 const id = obj({ id: str }, ['id']);
+const num = { type: 'number' };
+
+// A graph expression may only use x, numbers, + - * / ^ ( ) and a few functions, so the browser can draw it
+// with its own small parser (nothing is ever evaluated as code).
+const TOKEN = /\s*(\d+(?:\.\d+)?|x|pi|sin|cos|tan|sqrt|abs|log|[-+*/^()])/y;
+export function validExpr(expr) {
+  const e = String(expr ?? '');
+  if (!e.trim() || e.length > 80) return false;
+  TOKEN.lastIndex = 0;
+  while (TOKEN.lastIndex < e.length) { if (!TOKEN.exec(e)) return /^\s*$/.test(e.slice(TOKEN.lastIndex)); }
+  return true;
+}
 
 export const TOOLS = [
   { name: 'say', description: 'The ONLY way to talk to the student. 1-3 short sentences. Use $...$ for maths. Never state the final answer.',
@@ -25,6 +37,9 @@ export const TOOLS = [
     inputSchema: obj({ cue: str, dead_end_signal: str, backtrack_note: str, think_ahead: str }, ['cue', 'dead_end_signal', 'backtrack_note']) },
   { name: 'quick_replies', description: '2-4 tap-to-send options in the student\'s voice. Each can carry a one-line "why" (why someone might pick it, never which one works). The student can always type their own way instead. Never the answer.',
     inputSchema: obj({ options: { type: 'array', items: { anyOf: [str, obj({ text: str, why: str }, ['text'])] } } }, ['options']) },
+  { name: 'show_graph', description: 'Draw a graph in the chat when a picture makes it click (e.g. y = sin x against y = 4/3, or a parabola to see where its roots lie). expr uses x, numbers, + - * / ^ ( ), sin cos tan sqrt abs log, pi. degrees: true makes sin/cos/tan take degrees. lines: horizontal lines like y = 4/3. Never label the answer on it.',
+    inputSchema: obj({ title: str, functions: { type: 'array', items: obj({ expr: str, label: str }, ['expr']) }, x_min: num, x_max: num, y_min: num, y_max: num,
+      degrees: { type: 'boolean' }, lines: { type: 'array', items: obj({ y: num, label: str }, ['y']) } }, ['functions', 'x_min', 'x_max']) },
   { name: 'note_answer', description: 'PRIVATE, never shown: tell the server the final answer(s) of the current problem (e.g. ["2", "3"] or ["4"]) so it can stop them slipping out.',
     inputSchema: obj({ answers: { type: 'array', items: str } }, ['answers']) },
 ];
@@ -65,6 +80,17 @@ export function toEvent(tool, a, session) {
     case 'quick_replies':
       if (!a.options?.length) reject('no options');
       return { type: 'replies', options: a.options.slice(0, 4).map((o) => (typeof o === 'string' ? { text: o } : { text: String(o.text), why: o.why ? String(o.why) : undefined })) };
+    case 'show_graph': {
+      const fns = (a.functions ?? []).slice(0, 3);
+      if (!fns.length) reject('no functions');
+      const bad = fns.find((f) => !validExpr(f.expr));
+      if (bad) reject(`can't draw "${bad.expr}": use only x, numbers, + - * / ^ ( ), sin cos tan sqrt abs log, pi`);
+      if (!(a.x_max > a.x_min)) reject('x_max must be bigger than x_min');
+      return { type: 'show_graph', title: a.title ? String(a.title) : '', degrees: !!a.degrees, xMin: a.x_min, xMax: a.x_max,
+        yMin: Number.isFinite(a.y_min) ? a.y_min : null, yMax: Number.isFinite(a.y_max) ? a.y_max : null,
+        functions: fns.map((f) => ({ expr: String(f.expr), label: f.label ? String(f.label) : '' })),
+        lines: (a.lines ?? []).slice(0, 3).filter((l) => Number.isFinite(l.y)).map((l) => ({ y: l.y, label: l.label ? String(l.label) : '' })) };
+    }
     case 'note_answer': // private: kept on the server for the answer guard, never shown
       if (!a.answers?.length) reject('no answers');
       session.answers = [...new Set([...(session.answers || []), ...a.answers.map(String)])];
