@@ -256,6 +256,11 @@
 .msg:hover .copy, .copy:focus-visible { opacity: 1; } .copy:hover { color: var(--cyan); }
 .msg.student { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
 .msg.student .copy { order: -1; margin: 0; }
+.msg.student:has(.picked) { flex-wrap: wrap; }
+/* the options that were offered stay in the chat, the picked one filled */
+.picked { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.picked > span { border: 2px solid #c9c2c6; color: var(--grey); border-radius: 12px; padding: 4px 10px; font-size: 13px; }
+.picked > span.on { border-color: #000; background: var(--cyan); color: #fff; font-weight: 700; }
 .sbubble { background: var(--cyan-soft); border-radius: 20px; padding: 10px 16px; max-width: 80%; line-height: 1.5; }
 .sbubble .photo { width: min(460px, 100%); margin-bottom: 8px; } .sbubble:has(.photo) { width: min(492px, 92%); }
 .msg-error { border: 2px solid var(--red); background: #fff1f2; border-radius: 16px; padding: 10px 14px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
@@ -441,3 +446,19 @@
   .grip { display: grid; place-items: center; height: 22px; touch-action: none; cursor: grab; } .grip span { width: 44px; height: 5px; border-radius: 99px; background: #b9b2b6; }
   
 }
+
+/* ================= graph card (show_graph) ================= */
+.graph { margin: 0 0 0 42px; max-width: 560px; background: #fff; border: 3px solid #000; border-radius: 18px; padding: 12px 14px; display: grid; gap: 8px; }
+.graph figcaption { font-weight: 700; }
+.graph svg { width: 100%; height: auto; display: block; }
+.g-bg { fill: #faf8f9; }
+.g-grid { stroke: #e6e1e4; stroke-width: 1; }
+.g-axis { stroke: #000; stroke-width: 2; }
+.g-tick { font-size: 11px; fill: var(--grey); }
+.g-curve { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawCurve 1.2s ease-in-out forwards; }
+@keyframes drawCurve { to { stroke-dashoffset: 0; } }
+.g-line { opacity: 0; animation: fade .5s linear forwards; }
+.g-line line { stroke: var(--red); stroke-width: 2.5; stroke-dasharray: 7 6; }
+.g-line text { font-size: 13px; font-weight: 700; fill: var(--red); }
+.g-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 14px; }
+.g-legend span { display: inline-flex; align-items: center; gap: 6px; } .g-legend i { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
